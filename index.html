@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>بطلات الرياضيات</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background: linear-gradient(155deg, #fdf2f8 0%, #f5f3ff 45%, #e0f2fe 100%);
+      min-height: 100vh;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* تنسيق الكسر الاعتيادي العمودي: بسط فوق ومقام تحت */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      margin: 0 0.2em;
+      line-height: 1.05;
+      font-weight: 800;
+      font-size: 0.92em;
+    }
+    .frac .num {
+      padding: 0 0.3em 0.08em 0.3em;
+      border-bottom: 2.2px solid currentColor;
+      text-align: center;
+      width: 100%;
+    }
+    .frac .den {
+      padding: 0.08em 0.3em 0 0.3em;
+      text-align: center;
+      width: 100%;
+    }
+    /* تنسيق العدد الكسري: العدد الصحيح على اليسار والكسر العمودي على اليمين */
+    .mixed-num {
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      vertical-align: middle;
+      direction: ltr;
+    }
+
+    /* السبورة التفاعلية وشبكة المربعات */
+    .board-canvas {
+      touch-action: none;
+      background-color: #ffffff;
+      cursor: crosshair;
+      display: block;
+    }
+    .board-grid {
+      background-image:
+        linear-gradient(to right, rgba(147, 51, 234, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(147, 51, 234, 0.14) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* أزرار التبويب */
+    .tab-active {
+      background: linear-gradient(135deg, #9333ea 0%, #db2777 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px -4px rgba(147, 51, 234, 0.45);
+    }
+    .tab-inactive {
+      background: #ffffff;
+      color: #4c1d95;
+      border-color: #e9d5ff;
+      box-shadow: 0 2px 6px rgba(147, 51, 234, 0.06);
+    }
+    .tab-inactive:hover {
+      background: #faf5ff;
+      border-color: #c084fc;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* تنسيق جداول الدوال داخل الأسئلة */
+    .math-table-wrap {
+      margin-top: 0.9rem;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+    .math-table {
+      width: 100%;
+      max-width: 360px;
+      border-collapse: separate;
+      border-spacing: 0;
+      border: 2px solid #d8b4fe;
+      border-radius: 14px;
+      overflow: hidden;
+      font-size: 1rem;
+      background-color: #ffffff;
+      box-shadow: 0 3px 10px rgba(147, 51, 234, 0.08);
+    }
+    .math-table th {
+      background: linear-gradient(180deg, #f3e8ff 0%, #ede9fe 100%);
+      color: #4c1d95;
+      font-weight: 800;
+      padding: 8px 10px;
+      border-bottom: 2px solid #d8b4fe;
+      border-left: 1.5px solid #e9d5ff;
+      text-align: center;
+    }
+    .math-table td {
+      padding: 8px 10px;
+      text-align: center;
+      font-weight: 800;
+      color: #1e293b;
+      border-bottom: 1.5px solid #f3e8ff;
+      border-left: 1.5px solid #f3e8ff;
+    }
+    .math-table th:last-child,
+    .math-table td:last-child {
+      border-left: none;
+    }
+    .math-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* تنسيق مربع الفراغ للإجابة الناقصة بدلاً من الأقواس المربعة */
+    .blank-box {
+      display: inline-block;
+      width: 42px;
+      height: 30px;
+      background-color: #f3e8ff;
+      border: 2px dashed #c4b5fd;
+      border-radius: 8px;
+      vertical-align: middle;
+      margin: 0 4px;
+    }
+
+    /* تنسيق القسمة المطولة بشكل الكرسي/الدرج (مطابق للكتاب المدرسي) */
+    .long-div {
+      direction: ltr;
+      display: inline-flex;
+      align-items: stretch;
+      font-weight: 800;
+      font-size: 1.4em;
+      margin: 6px 8px;
+      vertical-align: middle;
+    }
+    .long-div .ld-divisor {
+      border-bottom: 3px solid #1e293b;
+      border-right: 3px solid #1e293b;
+      padding: 6px 12px 2px 10px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      min-width: 44px;
+    }
+    .long-div .ld-dividend {
+      border-top: 3px solid #1e293b;
+      padding: 4px 12px 4px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      min-width: 60px;
+    }
+
+    /* تنسيق العمليات الحسابية العمودية (جمع، طرح، ضرب) مطابق لورقة العمل */
+    .vertical-op {
+      direction: ltr;
+      display: inline-grid;
+      grid-template-columns: auto auto;
+      align-items: center;
+      column-gap: 14px;
+      row-gap: 2px;
+      font-weight: 800;
+      font-size: 1.45em;
+      line-height: 1.25;
+      padding: 6px 14px 8px 18px;
+      margin: 8px auto 2px;
+      border-bottom: 2.5px solid #1e1b4b;
+      min-width: 115px;
+      font-variant-numeric: tabular-nums;
+    }
+    .vertical-op .op-num {
+      text-align: right;
+      grid-column: 1;
+      letter-spacing: 0.03em;
+    }
+    .vertical-op .op-sign {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      font-size: 1.05em;
+      color: #4c1d95;
+      align-self: center;
+      justify-self: center;
+    }
+
+    /* تنسيق سطر واحد لأسئلة المقارنة والترتيب */
+    .compare-row,
+    .order-row {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      max-width: 100%;
+      overflow: visible;
+      box-sizing: border-box;
+      white-space: nowrap;
+      direction: rtl;
+      margin-top: 12px;
+      padding: 6px 2px;
+      font-size: clamp(0.95rem, 4vw, 1.25rem);
+      font-weight: 800;
+    }
+    .compare-row .cmp-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      border: 2px solid #9333ea;
+      background: #faf5ff;
+      color: #6b21a8;
+      font-size: 1.05em;
+      flex-shrink: 0;
+    }
+    .order-row .order-sep {
+      margin: 0 2px;
+      color: #94a3b8;
+      font-weight: 900;
+      font-size: 1.05em;
+      flex-shrink: 0;
+    }
+    .order-row .order-sep {
+      margin: 0 6px;
+      color: #94a3b8;
+      font-weight: 900;
+      font-size: 1.15em;
+      flex-shrink: 0;
+    }
+
+    /* توضيح الفاصلة العشرية وتمييزها تماماً عن فاصلة الترتيب */
+    .dec-num {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-flex;
+      align-items: baseline;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .dec-dot,
+    .dec-sep {
+      display: inline-block;
+      color: #6d28d9;
+      font-weight: 900;
+      font-size: 1.28em;
+      line-height: 0.7;
+      padding: 0 2px;
+      vertical-align: baseline;
+      transform: translateY(-0.04em);
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-xl sm:max-w-2xl mx-auto px-3.5 py-4 sm:py-6">
+
+    <!-- الإطار الرئيسي -->
+    <div class="bg-white/95 backdrop-blur rounded-[2rem] shadow-xl border border-purple-100 p-4 sm:p-6">
+
+      <!-- أولاً: الهيدر -->
+      <header class="flex items-center justify-between gap-2 mb-4">
+        <button id="resetAllBtn" type="button" title="إعادة البدء" class="w-10 h-10 rounded-2xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-700 flex items-center justify-center text-lg transition">
+          🔄
+        </button>
+
+        <h1 class="text-2xl sm:text-3xl font-black text-purple-800 flex items-center justify-center gap-2 select-none">
+          <span>👑</span>
+          <span>بطلات الرياضيات</span>
+          <span>✨</span>
+        </h1>
+
+        <button id="soundToggleBtn" type="button" title="تفعيل أو كتم الصوت" class="w-10 h-10 rounded-2xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-700 flex items-center justify-center text-lg transition">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </header>
+
+      <!-- لوحة الإحصائيات الرباعية (2×2) بالترتيب المطلوب -->
+      <section class="grid grid-cols-2 gap-3 mb-3.5" aria-label="إحصائيات الأداء">
+        <!-- ١. الإجابات الصحيحة -->
+        <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-200/80 py-3 px-3 text-center shadow-sm">
+          <div class="text-xs sm:text-sm font-extrabold text-emerald-700 mb-1">الإجابات الصحيحة</div>
+          <div class="flex items-center justify-center gap-1.5 text-xl sm:text-2xl font-black text-emerald-800">
+            <span>✅</span>
+            <span id="statCorrect">٠</span>
+          </div>
+        </div>
+
+        <!-- ٢. الإجابات الخاطئة -->
+        <div class="rounded-2xl bg-rose-50 border-2 border-rose-200/80 py-3 px-3 text-center shadow-sm">
+          <div class="text-xs sm:text-sm font-extrabold text-rose-700 mb-1">الإجابات الخاطئة</div>
+          <div class="flex items-center justify-center gap-1.5 text-xl sm:text-2xl font-black text-rose-800">
+            <span>❌</span>
+            <span id="statWrong">٠</span>
+          </div>
+        </div>
+
+        <!-- ٣. الدرجة الكلية -->
+        <div class="rounded-2xl bg-amber-50 border-2 border-amber-200/80 py-3 px-3 text-center shadow-sm">
+          <div class="text-xs sm:text-sm font-extrabold text-amber-700 mb-1">الدرجة الكلية</div>
+          <div class="flex items-center justify-center gap-1.5 text-xl sm:text-2xl font-black text-amber-800">
+            <span>⭐</span>
+            <span id="statScore">٠</span>
+          </div>
+        </div>
+
+        <!-- ٤. نسبة الإنجاز -->
+        <div class="rounded-2xl bg-purple-50 border-2 border-purple-200/80 py-3 px-3 text-center shadow-sm">
+          <div class="text-xs sm:text-sm font-extrabold text-purple-700 mb-1">نسبة الإنجاز</div>
+          <div class="flex items-center justify-center gap-1 text-xl sm:text-2xl font-black text-purple-900">
+            <span id="statProgress">٪٠</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- شريط التقدم الملون -->
+      <div class="w-full h-3 bg-purple-100 rounded-full overflow-hidden mb-5 border border-purple-200/60">
+        <div id="progressBarFill" class="h-full bg-gradient-to-l from-purple-600 via-pink-500 to-sky-400 rounded-full transition-all duration-500" style="width: 0%;"></div>
+      </div>
+
+      <!-- ثانياً: ثلاثة أزرار تبويب في صف واحد -->
+      <nav class="grid grid-cols-3 gap-2 sm:gap-3 mb-5" aria-label="أقسام اللعبة">
+        <button type="button" data-tab="mcq" class="tab-btn tab-active rounded-2xl border-2 py-3 px-2 font-extrabold text-xs sm:text-sm transition flex flex-col sm:flex-row items-center justify-center gap-1">
+          <span>🎯</span>
+          <span>تحدي الاختيارات</span>
+        </button>
+
+        <button type="button" data-tab="tf" class="tab-btn tab-inactive rounded-2xl border-2 py-3 px-2 font-extrabold text-xs sm:text-sm transition flex flex-col sm:flex-row items-center justify-center gap-1">
+          <span>✅</span>
+          <span>تحدي صح أم خطأ</span>
+        </button>
+
+        <button type="button" data-tab="essay" class="tab-btn tab-inactive rounded-2xl border-2 py-3 px-2 font-extrabold text-xs sm:text-sm transition flex flex-col sm:flex-row items-center justify-center gap-1">
+          <span>✏️</span>
+          <span>السبورة التفاعلية</span>
+        </button>
+      </nav>
+
+      <!-- قسم الاختيارات وصح أم خطأ -->
+      <main id="quizSection" class="bg-gradient-to-b from-purple-50/50 to-pink-50/40 rounded-3xl border-2 border-purple-100 p-4 sm:p-5 animate-pop">
+        <div class="flex items-center justify-between gap-2 mb-3.5">
+          <span id="quizCounter" class="bg-purple-600 text-white text-xs sm:text-sm font-extrabold px-3.5 py-1.5 rounded-full shadow-sm">
+            سؤال ١ من ٤٢
+          </span>
+          <span id="quizStatusBadge" class="bg-white border border-purple-200 text-purple-700 text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full">
+            بانتظار إجابتكِ 🎯
+          </span>
+        </div>
+
+        <!-- نص السؤال -->
+        <div class="bg-white rounded-2xl border-2 border-dashed border-purple-300 p-4 sm:p-6 mb-4 shadow-sm">
+          <h2 id="questionText" class="text-lg sm:text-2xl font-extrabold text-slate-900 text-center leading-loose"></h2>
+        </div>
+
+        <!-- الخيارات -->
+        <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+
+        <!-- صندوق التغذية الراجعة والشرح -->
+        <div id="feedbackBox" class="hidden rounded-2xl p-4 mb-4 text-sm sm:text-base leading-relaxed"></div>
+
+        <!-- أزرار التنقل -->
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-purple-100">
+          <button id="prevQuizBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-white hover:bg-purple-50 border border-purple-200 text-purple-800 font-extrabold text-sm transition">
+            السؤال السابق
+          </button>
+          <button id="nextQuizBtn" type="button" class="px-6 py-2.5 rounded-2xl bg-gradient-to-l from-purple-600 to-pink-500 hover:opacity-95 text-white font-extrabold text-sm shadow-md transition">
+            السؤال التالي
+          </button>
+        </div>
+      </main>
+
+      <!-- شاشة النتيجة والدرجة النهائية -->
+      <section id="resultSection" class="hidden bg-gradient-to-b from-purple-50 via-pink-50/70 to-amber-50/60 rounded-3xl border-2 border-purple-200 p-5 sm:p-7 text-center shadow-inner animate-pop">
+        <div class="text-5xl mb-2" id="resultEmoji">🏆</div>
+        <h2 class="text-2xl sm:text-3xl font-black text-purple-900 mb-1" id="resultTitle">الدرجة النهائية</h2>
+        <p class="text-sm sm:text-base font-bold text-purple-700 mb-5" id="resultMessage">أحسنتِ يا بطلة! استمري في التألق ✨</p>
+
+        <!-- بطاقة الدرجة الرئيسية -->
+        <div class="bg-white rounded-3xl border-2 border-amber-300 shadow-md p-5 mb-5 max-w-xs mx-auto">
+          <div class="text-sm font-extrabold text-amber-700 mb-1">درجتكِ النهائية</div>
+          <div class="text-4xl sm:text-5xl font-black text-amber-600 flex items-center justify-center gap-2">
+            <span id="resultScoreValue">٠</span>
+            <span class="text-2xl text-slate-400">من</span>
+            <span id="resultMaxValue" class="text-3xl text-slate-700">٥٣</span>
+          </div>
+          <div class="text-xs font-bold text-slate-500 mt-1">(درجة واحدة لكل سؤال صحيح)</div>
+        </div>
+
+        <!-- تفاصيل الإحصائيات -->
+        <div class="grid grid-cols-3 gap-2.5 mb-5 max-w-md mx-auto">
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl py-2.5 px-2">
+            <div class="text-[11px] sm:text-xs font-extrabold text-emerald-700">صحيحة</div>
+            <div class="text-xl font-black text-emerald-800" id="resultCorrect">٠</div>
+          </div>
+          <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl py-2.5 px-2">
+            <div class="text-[11px] sm:text-xs font-extrabold text-rose-700">خاطئة</div>
+            <div class="text-xl font-black text-rose-800" id="resultWrong">٠</div>
+          </div>
+          <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl py-2.5 px-2">
+            <div class="text-[11px] sm:text-xs font-extrabold text-purple-700">نسبة الإنجاز</div>
+            <div class="text-xl font-black text-purple-900" id="resultPercent">٪٠</div>
+          </div>
+        </div>
+
+        <!-- أزرار التحكم بالنتيجة -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button id="showTotalResultBtn" type="button" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-white hover:bg-purple-50 border-2 border-purple-300 text-purple-800 font-extrabold text-sm transition shadow-sm">
+            عرض الدرجة الكلية ⭐
+          </button>
+          <button id="retryQuizBtn" type="button" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-l from-purple-600 to-pink-500 hover:opacity-95 text-white font-extrabold text-sm shadow-md transition">
+            إعادة الاختبار 🔄
+          </button>
+        </div>
+      </section>
+
+      <!-- قسم السبورة التفاعلية -->
+      <section id="essaySection" class="hidden bg-gradient-to-b from-purple-50/50 to-sky-50/40 rounded-3xl border-2 border-purple-100 p-4 sm:p-5 animate-pop">
+        <div class="flex items-center justify-between gap-2 mb-3.5">
+          <span id="essayCounter" class="bg-purple-600 text-white text-xs sm:text-sm font-extrabold px-3.5 py-1.5 rounded-full shadow-sm">
+            مسألة ١ من ٥٠
+          </span>
+          <span id="essayStatusBadge" class="bg-white border border-purple-200 text-purple-700 text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full">
+            بانتظار حلكِ ✏️
+          </span>
+        </div>
+
+        <!-- نص المسألة -->
+        <div class="bg-white rounded-2xl border-2 border-dashed border-purple-300 py-3.5 px-2.5 sm:p-6 mb-4 shadow-sm">
+          <h2 id="essayQuestionText" class="text-lg sm:text-2xl font-extrabold text-slate-900 text-center leading-loose"></h2>
+        </div>
+
+        <!-- أدوات السبورة -->
+        <div class="bg-white rounded-2xl border border-purple-200 p-3 mb-3.5 shadow-sm space-y-3">
+          <div class="flex items-center justify-center gap-3 flex-wrap">
+            <button type="button" data-color="#7e22ce" aria-label="بنفسجي" class="color-btn w-9 h-9 rounded-full bg-purple-700 ring-4 ring-purple-300 scale-105 transition"></button>
+            <button type="button" data-color="#2563eb" aria-label="أزرق" class="color-btn w-9 h-9 rounded-full bg-blue-600 transition"></button>
+            <button type="button" data-color="#db2777" aria-label="وردي" class="color-btn w-9 h-9 rounded-full bg-pink-600 transition"></button>
+            <button type="button" data-color="#16a34a" aria-label="أخضر" class="color-btn w-9 h-9 rounded-full bg-green-600 transition"></button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button id="eraserBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-extrabold text-xs sm:text-sm transition flex items-center gap-1">
+              <span>🧽</span>
+              <span>ممحاة</span>
+            </button>
+
+            <button id="toggleGridBtn" type="button" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs sm:text-sm transition flex items-center gap-1">
+              <span>#</span>
+              <span id="toggleGridText">إخفاء الشبكة</span>
+            </button>
+
+            <button id="undoBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm transition flex items-center gap-1">
+              <span>↩️</span>
+              <span>تراجع</span>
+            </button>
+
+            <button id="clearBoardBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-extrabold text-xs sm:text-sm transition flex items-center gap-1">
+              <span>🗑️</span>
+              <span>مسح</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- لوحة الرسم Canvas -->
+        <div class="rounded-2xl overflow-hidden border-2 border-purple-200 shadow-inner mb-4 bg-white">
+          <canvas id="boardCanvas" class="w-full h-72 sm:h-80 board-canvas board-grid"></canvas>
+        </div>
+
+        <!-- زر أظهري الإجابة -->
+        <div class="mb-3">
+          <button id="toggleSolutionBtn" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-l from-purple-600 to-pink-500 hover:opacity-95 text-white font-extrabold text-sm sm:text-base shadow-md transition">
+            أظهري الإجابة 👀
+          </button>
+        </div>
+
+        <!-- نموذج الحل -->
+        <div id="essaySolutionBox" class="hidden rounded-2xl bg-emerald-50 border-2 border-emerald-300 p-4 mb-4 text-emerald-950 font-bold text-base sm:text-lg text-center leading-loose animate-pop"></div>
+
+        <!-- التنقل بين المسائل -->
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-purple-100">
+          <button id="prevEssayBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-white hover:bg-purple-50 border border-purple-200 text-purple-800 font-extrabold text-sm transition">
+            السؤال السابق
+          </button>
+          <button id="nextEssayBtn" type="button" class="px-6 py-2.5 rounded-2xl bg-gradient-to-l from-purple-600 to-pink-500 hover:opacity-95 text-white font-extrabold text-sm shadow-md transition">
+            السؤال التالي
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // دوال مساعدة: الأرقام العربية الشرقية + تنسيق الكسور والأعداد الكسرية
+    // =========================================================================
+    function toArabicDigits(value) {
+      return String(value).replace(/\d/g, function (d) {
+        return '٠١٢٣٤٥٦٧٨٩'[Number(d)];
+      });
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * يحوّل الكسور المكتوبة بصيغة a/b والأعداد الكسرية مثل «٣ 1/4» أو «٢ ١/٢»
+     * إلى كسور عمودية حقيقية (بسط فوق ومقام تحت) بأرقام عربية شرقية.
+     */
+    function formatMath(rawText) {
+      var safe = escapeHtml(toArabicDigits(rawText));
+
+      // الأعداد الكسرية مثل: ٣ ١/٤ (عدد صحيح ثم مسافة ثم كسر)
+      safe = safe.replace(/([٠-٩]+)\s+([٠-٩]+)\s*\/\s*([٠-٩]+)/g, function (_, whole, num, den) {
+        return (
+          '<span class="mixed-num">' +
+          '<span>' + whole + '</span>' +
+          '<span class="frac"><span class="num">' + num + '</span><span class="den">' + den + '</span></span>' +
+          '</span>'
+        );
+      });
+
+      // الكسور الاعتيادية البسيطة مثل: ٥/٢ أو ٩ / ١٠
+      safe = safe.replace(/([٠-٩]+)\s*\/\s*([٠-٩]+)/g, function (_, num, den) {
+        return (
+          '<span class="frac"><span class="num">' + num + '</span><span class="den">' + den + '</span></span>'
+        );
+      });
+
+      // استبدال الأقواس المربعة [ ] بمربع فراغ أنيق بلون فاتح
+      safe = safe.replace(/\[\s*\]/g, '<span class="blank-box" aria-label="فراغ للإجابة الناقصة"></span>');
+
+      // معالجة ذكية تلقائية لكل كسر عشري يحتوي على فاصلة عشرية (٫) أو فاصلة بين رقمين (،)
+      // لعزل اتجاهه وإبراز الفاصلة العشرية بلون بنفسجي داكن مميز عن فاصلة التعداد الرمادية
+      safe = safe.replace(/([٠-٩]+)(٫)([٠-٩]+)/g, function (_, intPart, sep, fracPart) {
+        return (
+          '<span class="dec-num">' +
+            '<span>' + intPart + '</span>' +
+            '<span class="dec-dot" aria-label="فاصلة عشرية">٫</span>' +
+            '<span>' + fracPart + '</span>' +
+          '</span>'
+        );
+      });
+
+      // توحيد الفاصلة العشرية في المسائل التي قد تُكتب بفاصلة عربية (٬) بين أجزاء عشرية
+      safe = safe.replace(/([٠-٩]+)(٬)([٠-٩]+)/g, function (_, intPart, sep, fracPart) {
+        return (
+          '<span class="dec-num">' +
+            '<span>' + intPart + '</span>' +
+            '<span class="dec-dot" aria-label="فاصلة عشرية">٫</span>' +
+            '<span>' + fracPart + '</span>' +
+          '</span>'
+        );
+      });
+
+      return safe;
+    }
+
+    var PRAISE_PHRASES = [
+      'مبدعة يا بطلة! 🌟',
+      'إجابة دقيقة ورائعة! ✨',
+      'أحسنتِ، تفكير رياضي مميز! 🏆',
+      'ممتازة! استمري بهذا التألق! 👏'
+    ];
+
+    var ENCOURAGE_PHRASES = [
+      'لا بأس، كل خطأ يعلمنا! 💪',
+      'محاولة رائعة، لنرى الحل معاً: 🌱',
+      'قريبة جداً، راجعي الشرح وستتقنينها! 💡'
+    ];
+
+    function pickRandom(list) {
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    // =========================================================================
+    // بنك الأسئلة الشامل (بدون أي أسماء للدروس)
+    // =========================================================================
+    var mcqQuestions = [
+      { q: 'إذا كانت س = ٥ فإن ٦ - س = ؟', options: ['٣', '٨', '١', '٢'], answer: 2, explain: 'نعوض عن س بالعدد ٥: ٦ - ٥ = ١.' },
+      { q: 'إذا كانت ص = ٩ فإن ص + ٢٦ = ؟', options: ['٣٢', '٣٤', '٣٥', '٣٣'], answer: 2, explain: 'نعوض عن ص بالعدد ٩: ٩ + ٢٦ = ٣٥.' },
+      { q: 'العدد الذي يتبقى بعد إيجاد ناتج القسمة هو:', options: ['المقسوم', 'المقسوم عليه', 'باقي القسمة', 'ناتج القسمة'], answer: 2, explain: 'يسمى العدد المتبقي بعد انتهاء القسمة «باقي القسمة».' },
+      { q: 'أجابت هند إجابة صحيحة عن ١١ سؤالاً في أولمبياد الرياضيات، إذا كان لكل سؤال ٥ درجات فكم درجة حصلت عليها هند؟', options: ['٥٠ درجة', '٦٥ درجة', '٥٥ درجة', '٧٠ درجة'], answer: 2, explain: 'نضرب ١١ × ٥ = ٥٥ درجة.' },
+      {
+        q: 'قيمة المخرجة في الجدول التالي هي:',
+        tableHtml:
+          '<div class="math-table-wrap">' +
+            '<table class="math-table" aria-label="جدول قيمة المخرجة">' +
+              '<thead><tr><th>المدخلات (س)</th><th>س + ٩</th><th>المخرجات</th></tr></thead>' +
+              '<tbody><tr><td>٦</td><td class="text-slate-400">■</td><td class="text-slate-400">■</td></tr></tbody>' +
+            '</table>' +
+          '</div>',
+        options: ['١٧', '١٢', '١٥', '١٩'],
+        answer: 2,
+        explain: '٦ + ٩ = ١٥.'
+      },
+      { q: '٤ ب = ١٦، قيمة ب في المعادلة تساوي:', options: ['٢', '١٢', '٤', '٢٠'], answer: 2, explain: 'نقسم ١٦ ÷ ٤ = ٤، إذن ب = ٤.' },
+      { q: 'قيمة س في المعادلة التالية ٥ + س = ١١ هي:', options: ['٥', '٧', '٦', '١'], answer: 2, explain: '١١ - ٥ = ٦.' },
+      { q: 'استعمل كيسان من طعام الطيور لملء ثلاثة أوعية بالتساوي، ما كمية الطعام التي وُضعت في كل وعاء؟', options: ['٣/٥', '٣/٣', '٢/٣', '٢'], answer: 2, explain: 'نقسم ٢ على ٣ فنحصل على الكسر ٢/٣.' },
+      { q: 'عند تحويل ٥/٢ إلى عدد كسري فإنه =', options: ['٢ ٢/٣', '٢ ١/٢', '٣ ١/٤', '٥ ١/٦'], answer: 1, explain: '٥ ÷ ٢ = ٢ والباقي ١، فيصبح ٢ ١/٢.' },
+      { q: 'عند تحويل ٣ ٢/٧ إلى كسر غير فعلي فإنه =', options: ['٢٢/٧', '١٨/٧', '١٥/٧', '٢٣/٧'], answer: 3, explain: '(٣ × ٧) + ٢ = ٢٣ على نفس المقام ٧ = ٢٣/٧.' },
+      {
+        q: 'ضعي الإشارة المناسبة:',
+        html: '<div class="compare-row" style="gap: 12px;">' + formatMath('٤/٧') + '<span class="cmp-circle">○</span>' + formatMath('٦/٧') + '</div>',
+        options: ['=', '<', '+', '>'],
+        answer: 1,
+        explain: 'المقامات متساوية، و٤ أصغر من ٦ إذن ٤/٧ < ٦/٧.'
+      },
+      { q: 'قيمة العبارة ٣ + ٤ × ٢ تساوي:', options: ['١٤', '١١', '٩', '١٠'], answer: 1, explain: 'نبدأ بالضرب أولاً: ٤ × ٢ = ٨، ثم ٣ + ٨ = ١١.' },
+      { q: 'ناتج ضرب ٧٠٠ × ٥٠ =', options: ['٣٥٠', '٣٥٠٠', '٣٥٠٠٠', '٥٣٠٠٠'], answer: 2, explain: '٧ × ٥ = ٣٥ ونضيف ٣ أصفار = ٣٥٠٠٠.' },
+      { q: 'ناتج قسمة ٢٧٠ ÷ ٩ ذهنياً هو:', options: ['٢٠', '٥٠', '٣', '٣٠'], answer: 3, explain: '٢٧ ÷ ٩ = ٣ وننزل الصفر = ٣٠.' },
+      { q: 'تقدير ناتج ضرب ٤٢ × ١٦ بالتقريب لأقرب عشرة يساوي:', options: ['٨٠٠', '٩٠٠', '٦٠٠', '٤٠٠'], answer: 0, explain: '٤٢ ≈ ٤٠ و١٦ ≈ ٢٠، و٤٠ × ٢٠ = ٨٠٠.' },
+      { q: 'دفع ١٠ طلاب ١٠٠ ريالاً ثمن تذاكر دخول إلى معرض للزواحف، ما ثمن التذكرة الواحدة؟', options: ['١٠', '١٣', '١٣٠٠', '١٠٠٠'], answer: 0, explain: '١٠٠ ÷ ١٠ = ١٠ ريالات.' },
+      { q: 'يكتب العدد ١٢ مليوناً و٣٢٤ ألفاً و٦٨٧ بالصيغة القياسية:', options: ['٣٢٤١٢٦٨٧', '١٢٠٩٨٧٠٠', '١٢٣٢٤٦٨٧', '١٤٣٢٩٨٧'], answer: 2, explain: 'نضع ١٢ في الملايين و٣٢٤ في الألوف و٦٨٧ في الآحاد: ١٢٣٢٤٦٨٧.' },
+      { q: 'مدرج يتكون من ٨ صفوف يتسع كل منها لـ ٢٥ شخصاً، إذا كان المدرج مليئاً بالأشخاص فكم شخصاً في المدرج؟', options: ['١٧', '٣٣', '١٠٠', '٢٠٠'], answer: 3, explain: '٨ × ٢٥ = ٢٠٠ شخص.' },
+      { q: 'يقرب الكسر ٦/٧ إلى:', options: ['صفر', '١', '٢', '١/٢'], answer: 1, explain: 'البسط ٦ قريب جداً من المقام ٧ فيقرب إلى ١.' },
+      { q: 'العدد الذي يجعل الجملة صحيحة ٤ × ٣ × ٨ = ٤ × [ ] × ٣ هو:', options: ['٤', '٨', '٣', '١'], answer: 1, explain: 'خاصية التجميع والإبدال في الضرب، العدد الناقص هو ٨.' },
+      { q: 'منزلة الرقم ٤ في العدد ١٤٢٩٢١٦٨٣٧٥ هي:', options: ['عشرات البلايين', 'آحاد البلايين', 'آحاد الملايين', 'مئات الملايين'], answer: 1, explain: 'الرقم ٤ يقع في المنزلة العاشرة وهي آحاد البلايين.' },
+      { q: 'تقريب العدد ٣٤٬٦٢٨ لأقرب جزء من مئة هو:', options: ['٣٬٤٢٧', '٣٥٬٦', '٣٤٬٦٣', '٣٤٬٧٣'], answer: 2, explain: 'ننظر للرقم ٨ في أجزاء الألف (أكبر من ٥) فيزيد ٢ إلى ٣.' },
+      { q: 'خاصية الجمع المستعملة في ٧ + ١١ = ١١ + ٧ هي:', options: ['الخاصية التجميعية', 'خاصية العنصر المحايد', 'الخاصية الإبدالية', 'طرح عدد من نفسه'], answer: 2, explain: 'تم تغيير ترتيب العددين مع ثبات الناتج، وهذه الخاصية الإبدالية.' },
+      { q: 'وزع خالد ٩٠ ريالاً على أبنائه الخمسة بالتساوي فكم نصيب كل منهم؟', options: ['١٦ ريال', '١٧ ريال', '١٨ ريال', '١٩ ريال'], answer: 2, explain: '٩٠ ÷ ٥ = ١٨ ريالاً.' },
+      { q: 'إذا كانت س = ٥ فما قيمة س + ٧ ؟', options: ['١٠', '١١', '١٢', '١٣'], answer: 2, explain: 'للتعويض في العبارة الجبرية، استبدلي الحرف س بالعدد ٥ ثم اجمعي: ٥ + ٧ = ١٢.' },
+      { q: 'أي العبارات التالية تعبر عن ٧ مقسوماً على ك؟', options: ['٧ + ك', '٧ ك', '٧ ÷ ك', 'ك ÷ ٧'], answer: 2, explain: '«٧ مقسوماً على ك» تعني ٧ ÷ ك.' },
+      {
+        q: 'قاعدة الدالة للجدول المجاور هي:',
+        tableHtml:
+          '<div class="math-table-wrap">' +
+            '<table class="math-table" aria-label="جدول قاعدة الدالة">' +
+              '<thead><tr><th>المدخلات</th><th>القاعدة</th><th>المخرجات</th></tr></thead>' +
+              '<tbody>' +
+                '<tr><td>١</td><td class="text-slate-400">………</td><td>٨</td></tr>' +
+                '<tr><td>٢</td><td class="text-slate-400">………</td><td>١٦</td></tr>' +
+                '<tr><td>٣</td><td class="text-slate-400">………</td><td>٢٤</td></tr>' +
+              '</tbody>' +
+            '</table>' +
+          '</div>',
+        options: ['س ÷ ٤', 'س ÷ ٨', 'س × ٤', 'س × ٨'],
+        answer: 3,
+        explain: '١ × ٨ = ٨، ٢ × ٨ = ١٦، ٣ × ٨ = ٢٤؛ إذن القاعدة هي س × ٨.'
+      },
+      { q: 'يكتب الكسر العشري ٥٤٬٧ بالصيغة التحليلية:', options: ['٥٠ + ٧ + ٠٬٤', '٤٠٠ + ٥٠ + ٧', '٥٠ + ٤ + ٠٬٧', '٧ + ٥ + ٤'], answer: 2, explain: '٥ في العشرات (٥٠)، ٤ في الآحاد (٤)، ٧ في الأعشار (٠٬٧).' },
+      { q: 'ناتج ضرب ٢ × ٣٠ ذهنياً هو:', options: ['٦', '٦٠', '٦٠٠', '٦٠٠٠'], answer: 1, explain: '٢ × ٣ = ٦ ونضيف صفراً = ٦٠.' },
+      { q: 'قطع سائق ٢٣٥ كلم في ٤ ساعات، كم كيلو متراً تقريباً قطع السائق في الساعة؟', options: ['١٢', '٧٠', '٦٠', '٩٠'], answer: 2, explain: 'نقرّب ٢٣٥ إلى ٢٤٠ ثم ٢٤٠ ÷ ٤ = ٦٠ كلم تقريباً.' },
+      { q: 'لدى خديجة ٦٬٤ م من القماش، إذا استعملت منها ٢٬٨ م لخياطة ثوب لابنها فكم بقي من القماش؟', options: ['٣٬٦ م', '٤٬٤ م', '٩٬٢ م', '٢٬٩ م'], answer: 0, explain: '٦٬٤ - ٢٬٨ = ٣٬٦ م.' },
+      { q: 'تريد فلوة ومرام أن تقتسما ٣ كعكات صغيرة بالتساوي، نصيب كل منهما هو:', options: ['٣/٤', '١ ١/٢', '٢ ١/٥', '١ ١/٦'], answer: 1, explain: '٣ ÷ ٢ = ١ ١/٢.' },
+      { q: 'القيمة المنزلية للرقم ٧ في العدد ١٬٤٢٧ هي:', options: ['٠٬٧', '٠٬٠٠٧', '٠٬٠٧', '٧'], answer: 1, explain: 'يقع الرقم ٧ في المنزلة الثالثة يمين الفاصلة (أجزاء الألف).' },
+      { q: 'التقدير الأفضل لناتج ٢٨ + ١٣ =', options: ['٣٠', '٤٠', '٥٠', '٢٠'], answer: 1, explain: '٢٨ ≈ ٣٠ و١٣ ≈ ١٠، ومجموعهما ٤٠.' },
+      { q: 'خاصية الجمع المستعملة في ٦٬٧٥ + ٠ = ٦٬٧٥ تسمى:', options: ['التجميع', 'العنصر المحايد', 'الإبدال', 'التوزيع'], answer: 1, explain: 'الصفر هو العنصر المحايد الجمعي.' },
+      { q: 'ناتج قسمة ٤٢٠٠ ÷ ٧ ذهنياً هو:', options: ['٦٠٠٠', '٦٠٠', '٦٠', '٦'], answer: 1, explain: '٤٢ ÷ ٧ = ٦ ونضيف صفرين = ٦٠٠.' },
+      { q: 'يكتب الكسر ٣/١٠٠ على صورة كسر عشري:', options: ['٠٬٣', '٠٬٠٣', '٠٬٣٠٠', '٣٬٠٠'], answer: 1, explain: '٣ أجزاء من مئة تُكتب ٠٬٠٣.' },
+      {
+        q: 'ضعي الإشارة المناسبة:',
+        html: '<div class="compare-row" style="gap: 12px;">' + formatMath('٢٫٥') + '<span class="cmp-circle">○</span>' + formatMath('٢٫٥٠٠') + '</div>',
+        options: ['<', '=', '>', '+'],
+        answer: 1,
+        explain: 'الأصفار يمين الكسر العشري لا تغير قيمته، إذن ٢٫٥ = ٢٫٥٠٠.'
+      },
+      { q: 'عدد زائد ٨ يساوي ١٥، العدد هو:', options: ['٥', '٦', '٧', '٨'], answer: 2, explain: '١٥ - ٨ = ٧.' },
+      { q: 'تقاسم أربعة أشخاص ٣ أكياس من المكسرات، ما نصيب كل واحد منهم؟', options: ['٣/٤', '٣/٥', '٥/٣', '٤/٣'], answer: 0, explain: 'نقسم ٣ على ٤ = ٣/٤.' },
+      { q: 'ما القيمة المنزلية للرقم ٧ في العدد ٧٬٤٢٠٬١٠٠٬٠٠٠؟', options: ['٧٠٠ مليون', '٧ بلايين', '٧٠ مليون', '٧ ملايين'], answer: 1, explain: 'الرقم ٧ في منزلة آحاد البلايين.' },
+      { q: 'قرّبي الكسر ٩/١٠ إلى أقرب نصف:', options: ['٠', '١/٢', '١', '٢'], answer: 2, explain: 'البسط قريب من المقام فيُقرّب إلى ١.' },
+      { q: 'ما العدد المفقود في الجملة: ٣ × (٤ × ٨) = (٣ × ٤) × ؟', options: ['٣', '٤', '٨', '١٢'], answer: 2, explain: 'بحسب الخاصية التجميعية في الضرب، العدد المفقود هو ٨.' },
+      { q: 'ناتج ضرب ٤٠ × ٦٠٠ ذهنياً هو:', options: ['٢٤٠', '٢٬٤٠٠', '٢٤٬٠٠٠', '٢٤٠٬٠٠٠'], answer: 2, explain: 'نضرب ٤ × ٦ = ٢٤ ثم نضيف ثلاثة أصفار فيصبح الناتج ٢٤٬٠٠٠.' },
+      { q: 'تقدير ناتج ضرب ٣١ × ٢٩ بالتقريب لأقرب عشرة هو:', options: ['٦٠٠', '٩٠٠', '١٬٢٠٠', '٣٠٠'], answer: 1, explain: '٣١ ≈ ٣٠ و٢٩ ≈ ٣٠، ومضروبهما ٣٠ × ٣٠ = ٩٠٠.' },
+      { q: 'قرّبي الكسر ٢/٩ إلى أقرب نصف:', options: ['٠', '١/٢', '١', '١/٣'], answer: 0, explain: 'البسط ٢ أصغر بكثير من نصف المقام ٩ (٤٫٥)، لذا يُقرّب إلى ٠.' },
+      { q: 'يكتب الكسر الاعتيادي ٧/١٠ على صورة كسر عشري:', options: ['٠٬٠٧', '٠٬٧', '٧٬٠', '٠٬٠٠٧'], answer: 1, explain: 'سبعة أعشار تُكتب ٠٬٧.' },
+      { q: 'منزلة الرقم ٨ في العدد ٣٬٢٨٥٬١٠٠ هي:', options: ['آحاد الألوف', 'عشرات الألوف', 'مئات الألوف', 'الملايين'], answer: 1, explain: 'الرقم ٨ يقع في منزلة عشرات الألوف.' },
+      { q: 'إذا كانت ع = ٨ فإن قيمة العبارة ٣ × ع تساوي:', options: ['١١', '١٦', '٢٤', '٣٢'], answer: 2, explain: 'نعوض عن ع بـ ٨: ٣ × ٨ = ٢٤.' },
+      { q: 'ناتج قسمة ٨٤٠ ÷ ٤ ذهنياً هو:', options: ['٢١', '٢١٠', '٢٠١', '٤٢٠'], answer: 1, explain: '٨ ÷ ٤ = ٢، ٤ ÷ ٤ = ١، ثم ننزل الصفر فيصبح ٢١٠.' },
+      {
+        q: 'ضعي الإشارة المناسبة:',
+        html: '<div class="compare-row" style="gap: 12px;">' + formatMath('٥/٨') + '<span class="cmp-circle">○</span>' + formatMath('٣/٨') + '</div>',
+        options: ['>', '<', '=', '+'],
+        answer: 0,
+        explain: 'المقامات متساوية، و٥ أكبر من ٣، إذن ٥/٨ > ٣/٨.'
+      },
+      { q: 'ناتج جمع ٢٬٥ + ١٬٣ هو:', options: ['٣٬٧', '٣٬٨', '٤٬٨', '٢٬٨'], answer: 1, explain: 'نجمع الأعشار: ٥ + ٣ = ٨، والآحاد: ٢ + ١ = ٣، فيكون الناتج ٣٬٨.' }
+    ];
+
+    var tfQuestions = [
+      { q: 'الصيغة اللفظية هي طريقة لكتابة العدد بالكلمات.', answer: true, explain: 'صحيح، الصيغة اللفظية تُكتب بالكلمات.' },
+      { q: '٧ × ٥٠ = ٦٠٠', answer: false, explain: 'خطأ، ٧ × ٥٠ = ٣٥٠.' },
+      { q: '١٣ × ١٠٠ = ١٣٠٠', answer: true, explain: 'صحيح، نضيف صفرين للعدد ١٣.' },
+      { q: '٥ × (١٠ + ٨) = (٥ × ١٠) + (٥ × ٨)', answer: true, explain: 'صحيح، هذه خاصية التوزيع.' },
+      { q: 'يقرب الكسر ١/٥ إلى صفر.', answer: true, explain: 'صحيح، لأن البسط ١ أصغر بكثير من المقام ٥.' },
+      { q: 'يقرب الكسر ٣/٨ إلى ١/٢.', answer: true, explain: 'صحيح، لأن ٣ قريبة من نصف ٨ (٤).' },
+      { q: 'يقرب الكسر ٤/٥ إلى ١.', answer: true, explain: 'صحيح، لأن ٤ قريبة جداً من ٥.' },
+      { q: 'يقرب الكسر ٨/١٦ إلى صفر.', answer: false, explain: 'خطأ، ٨/١٦ يساوي ١/٢ تماماً.' },
+      { q: 'المقام هو العدد السفلي في الكسر.', answer: true, explain: 'صحيح.' },
+      { q: 'البسط هو العدد العلوي في الكسر.', answer: true, explain: 'صحيح.' },
+      { q: 'الكسر غير الفعلي كسر بسطه أكبر من مقامه أو يساويه.', answer: true, explain: 'صحيح.' },
+      { q: '٣ + (٧ + ٨) = (٣ + ٧) + ٨ مثال على الخاصية التجميعية.', answer: true, explain: 'صحيح، تغيير الأقواس يمثل الخاصية التجميعية.' },
+      { q: '١٦٠٠ ÷ ٤ = ٤٠٠', answer: true, explain: 'صحيح، ١٦ ÷ ٤ = ٤ وننزل الصفرين.' },
+      { q: '٣٬٤٥ > ١٬٨٩', answer: true, explain: 'صحيح، الجزء الصحيح ٣ أكبر من ١.' },
+      { q: '٦ × ٥ = ٥ × ٦ مثال على الخاصية الإبدالية.', answer: true, explain: 'صحيح.' },
+      { q: 'يستعمل التقدير عندما لا نحتاج إلى إجابة دقيقة.', answer: true, explain: 'صحيح.' },
+      { q: 'حاصل ضرب عددين أو أكثر يسمى ناتج الضرب.', answer: true, explain: 'صحيح.' },
+      { q: 'حاصل ضرب ٣٠٠ × ٤٠ يساوي ١٢٠٠٠٠.', answer: false, explain: 'خطأ، ٣ × ٤ = ١٢ ومع ٣ أصفار = ١٢٠٠٠.' },
+      { q: 'العنصر المحايد في الضرب هو الواحد.', answer: true, explain: 'صحيح.' },
+      { q: 'الكسر غير الفعلي يكون فيه البسط أصغر من المقام.', answer: false, explain: 'خطأ، في الكسر غير الفعلي البسط أكبر من أو يساوي المقام.' },
+      { q: 'العدد الكسري يتكون من عدد وكسر.', answer: true, explain: 'صحيح.' },
+      { q: 'تقدير ناتج القسمة ٣٠٠ ÷ ٥٩ = ١٠.', answer: false, explain: 'خطأ، نقرب ٥٩ إلى ٦٠، و٣٠٠ ÷ ٦٠ = ٥.' },
+      { q: 'ناتج قسمة ١٧٦ ÷ ١٦ بدون باقي هو ١١.', answer: true, explain: 'صحيح، ١٦ × ١١ = ١٧٦.' },
+      { q: '٣ × (٥ + ٢) = (٣ × ٥) + (٣ × ٢)', answer: true, explain: 'صحيح، هذه خاصية التوزيع.' },
+      { q: 'ناتج جمع ٣٦ + ٢١ ذهنياً باستعمال الموازنة يساوي ٥٧.', answer: true, explain: 'صحيح.' },
+      { q: 'الإشارة التي تجعل الجملة العددية ٢٩٨٬٦٦٠ (  ) ٢٩٨٬٦٦ صحيحة هي =.', answer: true, explain: 'صحيح.' },
+      { q: 'يقرب الكسر ١/٩ إلى صفر.', answer: true, explain: 'صحيح.' },
+      { q: '٢١ × ٣ = ٦٣', answer: true, explain: 'صحيح.' },
+      { q: 'منزلة الرقم ٩ في الكسر العشري ٢٬١٩ هي جزء من مئة.', answer: true, explain: 'صحيح.' },
+      { q: 'الكسر الاعتيادي يكون أصغر من ١ إذا كان بسطه أصغر من مقامه.', answer: true, explain: 'صحيح؛ عندما يكون البسط أصغر من المقام (مثل ٣/٥) فإن الكسر يمثل جزءاً أقل من الواحد الصحيح، أما إذا تساوى البسط والمقام فيساوي ١، وإذا كان البسط أكبر فيكون أكبر من ١.' }
+    ];
+
+    var essayQuestions = [
+      { q: 'حولي ٣ ١/٤ إلى كسر غير فعلي', solution: '(٣ × ٤ + ١) / ٤ = ١٣/٤' },
+      { q: 'حولي ٧ ٣/٥ إلى كسر غير فعلي', solution: '(٧ × ٥ + ٣) / ٥ = ٣٨/٥' },
+      { q: 'حولي ١ ٢/٥ إلى كسر غير فعلي', solution: '(١ × ٥ + ٢) / ٥ = ٧/٥' },
+      { q: 'حولي ٥ ٢/٣ إلى كسر غير فعلي', solution: '(٥ × ٣ + ٢) / ٣ = ١٧/٣' },
+      { q: 'حولي ٤ ١/٨ إلى كسر غير فعلي', solution: '(٤ × ٨ + ١) / ٨ = ٣٣/٨' },
+      { q: 'حولي ٥ ٩/١٠ إلى كسر غير فعلي', solution: '(٥ × ١٠ + ٩) / ١٠ = ٥٩/١٠' },
+      { q: 'حولي ٢ ٤/٧ إلى كسر غير فعلي', solution: '(٢ × ٧ + ٤) / ٧ = ١٨/٧' },
+      { q: 'حولي ١٠ ٣/٤ إلى كسر غير فعلي', solution: '(١٠ × ٤ + ٣) / ٤ = ٤٣/٤' },
+      { q: 'حولي ٥/٢ إلى عدد كسري', solution: '٥ ÷ ٢ = ٢ والباقي ١ ← ٢ ١/٢' },
+      { q: 'حولي ٨/٣ إلى عدد كسري', solution: '٨ ÷ ٣ = ٢ والباقي ٢ ← ٢ ٢/٣' },
+      { q: 'حولي ١٨/٢ إلى عدد كسري (عدد صحيح)', solution: '١٨ ÷ ٢ = ٩' },
+      { q: 'حولي ٢٩/٨ إلى عدد كسري', solution: '٢٩ ÷ ٨ = ٣ والباقي ٥ ← ٣ ٥/٨' },
+      { q: 'حولي ١١/٤ إلى عدد كسري', solution: '١١ ÷ ٤ = ٢ والباقي ٣ ← ٢ ٣/٤' },
+      { q: 'حلي المعادلة: ٥ + س = ١١', solution: 'س = ١١ - ٥ ← س = ٦' },
+      { q: 'حلي المعادلة: ك + ٩ = ١٧', solution: 'ك = ١٧ - ٩ ← ك = ٨' },
+      { q: 'حلي المعادلة: ١٣ + ن = ٢٠', solution: 'ن = ٢٠ - ١٣ ← ن = ٧' },
+      { q: 'حلي المعادلة: ٨ - هـ = ٤', solution: 'هـ = ٨ - ٤ ← هـ = ٤' },
+      { q: 'حلي المعادلة: ١٤ - ف = ٩', solution: 'ف = ١٤ - ٩ ← ف = ٥' },
+      { q: 'حلي المعادلة: م - ١٢ = ١٢', solution: 'م = ١٢ + ١٢ ← م = ٢٤' },
+      { q: 'حلي المعادلة: ٢ ب = ٨', solution: 'ب = ٨ ÷ ٢ ← ب = ٤' },
+      { q: 'حلي المعادلة: ١٨ = ٣ ت', solution: 'ت = ١٨ ÷ ٣ ← ت = ٦' },
+      { q: 'حلي المعادلة: ٢١ = ٧ س', solution: 'س = ٢١ ÷ ٧ ← س = ٣' },
+      { q: 'حلي المعادلة: ٦ س = ٢٤', solution: 'س = ٢٤ ÷ ٦ ← س = ٤' },
+      { q: 'حلي المعادلة: ٩ + ن = ٢٠', solution: 'ن = ٢٠ - ٩ ← ن = ١١' },
+      { q: 'حلي المعادلة: ٦ ص = ٤٢', solution: 'ص = ٤٢ ÷ ٦ ← ص = ٧' },
+      {
+        q: 'أوجدي ناتج القسمة:',
+        html: '<div class="mt-2"><span class="long-div"><span class="ld-divisor">١٦</span><span class="ld-dividend">١٧٦</span></span></div>',
+        solution: 'الناتج = ١١'
+      },
+      {
+        q: 'أوجدي ناتج القسمة:',
+        html: '<div class="mt-2"><span class="long-div"><span class="ld-divisor">٢٤</span><span class="ld-dividend">١٩٢</span></span></div>',
+        solution: 'الناتج = ٨'
+      },
+      {
+        q: 'أوجدي ناتج وباقي القسمة:',
+        html: '<div class="mt-2"><span class="long-div"><span class="ld-divisor">٤٦</span><span class="ld-dividend">٣٧٥</span></span></div>',
+        solution: 'الناتج = ٨ والباقي ٧'
+      },
+      {
+        q: 'أوجدي ناتج وباقي القسمة:',
+        html: '<div class="mt-2"><span class="long-div"><span class="ld-divisor">٣١</span><span class="ld-dividend">٢٨٩</span></span></div>',
+        solution: 'الناتج = ٩ والباقي ١٠'
+      },
+      {
+        q: 'أوجدي ناتج القسمة:',
+        html: '<div class="mt-2"><span class="long-div"><span class="ld-divisor">٢</span><span class="ld-dividend">٦٨</span></span></div>',
+        solution: 'الناتج = ٣٤'
+      },
+      {
+        q: 'أوجدي ناتج القسمة:',
+        html: '<div class="mt-2"><span class="long-div"><span class="ld-divisor">٥</span><span class="ld-dividend">٩٥</span></span></div>',
+        solution: 'الناتج = ١٩'
+      },
+      {
+        q: 'أوجدي ناتج وباقي القسمة:',
+        html: '<div class="mt-2"><span class="long-div"><span class="ld-divisor">٤</span><span class="ld-dividend">٦٢٥</span></span></div>',
+        solution: 'الناتج = ١٥٦ والباقي ١'
+      },
+      {
+        q: 'أوجدي ناتج القسمة:',
+        html: '<div class="mt-2"><span class="long-div"><span class="ld-divisor">٣</span><span class="ld-dividend">٢١٦</span></span></div>',
+        solution: 'الناتج = ٧٢'
+      },
+      {
+        q: 'أوجدي ناتج القسمة:',
+        html: '<div class="mt-2"><span class="long-div"><span class="ld-divisor">٣٦</span><span class="ld-dividend">٣٩٦</span></span></div>',
+        solution: 'الناتج = ١١'
+      },
+      {
+        q: 'أوجدي ناتج القسمة:',
+        html: '<div class="mt-2"><span class="long-div"><span class="ld-divisor">٨</span><span class="ld-dividend">٩٦</span></span></div>',
+        solution: 'الناتج = ١٢'
+      },
+      {
+        q: 'أوجدي ناتج الضرب:',
+        html: '<div class="mt-2 flex justify-center"><div class="vertical-op"><span class="op-num">٣٢</span><span class="op-sign">×</span><span class="op-num">١٣</span></div></div>',
+        solution: 'الناتج = ٤١٦'
+      },
+      {
+        q: 'أوجدي ناتج الضرب:',
+        html: '<div class="mt-2 flex justify-center"><div class="vertical-op"><span class="op-num">٢٦</span><span class="op-sign">×</span><span class="op-num">٤٥</span></div></div>',
+        solution: 'الناتج = ١١٧٠'
+      },
+      {
+        q: 'أوجدي ناتج الضرب:',
+        html: '<div class="mt-2 flex justify-center"><div class="vertical-op"><span class="op-num">١٠٤</span><span class="op-sign">×</span><span class="op-num">١٢</span></div></div>',
+        solution: 'الناتج = ١٢٤٨'
+      },
+      {
+        q: 'أوجدي ناتج الضرب:',
+        html: '<div class="mt-2 flex justify-center"><div class="vertical-op"><span class="op-num">١٠٢</span><span class="op-sign">×</span><span class="op-num">٥٦</span></div></div>',
+        solution: 'الناتج = ٥٧١٢'
+      },
+      {
+        q: 'أوجدي ناتج الضرب:',
+        html: '<div class="mt-2 flex justify-center"><div class="vertical-op"><span class="op-num">٤٢</span><span class="op-sign">×</span><span class="op-num">٢</span></div></div>',
+        solution: 'الناتج = ٨٤'
+      },
+      {
+        q: 'أوجدي ناتج الضرب:',
+        html: '<div class="mt-2 flex justify-center"><div class="vertical-op"><span class="op-num">٦١</span><span class="op-sign">×</span><span class="op-num">٥</span></div></div>',
+        solution: 'الناتج = ٣٠٥'
+      },
+      {
+        q: 'أوجدي ناتج الضرب:',
+        html: '<div class="mt-2 flex justify-center"><div class="vertical-op"><span class="op-num">٣١٤</span><span class="op-sign">×</span><span class="op-num">٩</span></div></div>',
+        solution: 'الناتج = ٢٨٢٦'
+      },
+      {
+        q: 'أوجدي ناتج الضرب:',
+        html: '<div class="mt-2 flex justify-center"><div class="vertical-op"><span class="op-num">١٨</span><span class="op-sign">×</span><span class="op-num">٨</span></div></div>',
+        solution: 'الناتج = ١٤٤'
+      },
+      {
+        q: 'أوجدي ناتج الضرب:',
+        html: '<div class="mt-2 flex justify-center"><div class="vertical-op"><span class="op-num">٥٢</span><span class="op-sign">×</span><span class="op-num">٣</span></div></div>',
+        solution: '٣ × ٢ = ٦ ، ٣ × ٥٠ = ١٥٠ ، ٦ + ١٥٠ = ١٥٦'
+      },
+      {
+        q: 'أوجدي ناتج الضرب:',
+        html: '<div class="mt-2 flex justify-center"><div class="vertical-op"><span class="op-num">١٦</span><span class="op-sign">×</span><span class="op-num">٤٢</span></div></div>',
+        solution: '٢ × ١٦ = ٣٢ ، ٤٠ × ١٦ = ٦٤٠ ، ٣٢ + ٦٤٠ = ٦٧٢'
+      },
+      {
+        q: 'أوجدي ناتج الجمع:',
+        html: '<div class="mt-2 flex justify-center"><div class="vertical-op"><span class="op-num"><span class="dec-num"><span>٦</span><span class="dec-dot" aria-label="فاصلة عشرية">٫</span><span>٢٣</span></span></span><span class="op-sign">+</span><span class="op-num"><span class="dec-num"><span>١</span><span class="dec-dot" aria-label="فاصلة عشرية">٫</span><span>٤٦</span></span></span></div></div>',
+        solution: 'الناتج = ٧٫٦٩'
+      },
+      {
+        q: 'أوجدي ناتج الطرح:',
+        html: '<div class="mt-2 flex justify-center"><div class="vertical-op"><span class="op-num"><span class="dec-num"><span>٠</span><span class="dec-dot" aria-label="فاصلة عشرية">٫</span><span>٨٩</span></span></span><span class="op-sign">-</span><span class="op-num"><span class="dec-num"><span>٠</span><span class="dec-dot" aria-label="فاصلة عشرية">٫</span><span>٠٣</span></span></span></div></div>',
+        solution: 'الناتج = ٠٫٨٦'
+      },
+      {
+        q: 'قارني بين العددين باستعمال (< ، > ، =):',
+        html: '<div class="compare-row">' + formatMath('٣ ٣/٤') + '<span class="cmp-circle">○</span>' + formatMath('٣ ١/٤') + '</div>',
+        solution: '٣ ٣/٤ > ٣ ١/٤ (العدد الصحيح متساوٍ ٣ = ٣، والمقامات متساوية ٤ = ٤، والبسط ٣ أكبر من ١، إذن ٣ ٣/٤ أكبر من ٣ ١/٤)'
+      },
+      {
+        q: 'قارني بين العددين باستعمال (< ، > ، =):',
+        html: '<div class="compare-row">' + formatMath('١١/٦') + '<span class="cmp-circle">○</span>' + formatMath('١٩/٦') + '</div>',
+        solution: '١١/٦ < ١٩/٦'
+      },
+      {
+        q: 'رتبي الأعداد التالية من الأصغر إلى الأكبر:',
+        html: '<div class="order-row"><span>٥٦٧</span><span class="order-sep">،</span><span>٦٤٣</span><span class="order-sep">،</span><span>٥٩٠</span><span class="order-sep">،</span><span>٦٤٥</span></div>',
+        solution: '٥٦٧ ، ٥٩٠ ، ٦٤٣ ، ٦٤٥'
+      },
+      {
+        q: 'رتبي الكسور العشرية من الأصغر إلى الأكبر:',
+        html:
+          '<div class="order-row">' +
+            '<span class="dec-num"><span>١</span><span class="dec-dot" aria-label="فاصلة عشرية">٫</span><span>٣٥</span></span>' +
+            '<span class="order-sep">،</span>' +
+            '<span class="dec-num"><span>٨</span><span class="dec-dot" aria-label="فاصلة عشرية">٫</span><span>٩</span></span>' +
+            '<span class="order-sep">،</span>' +
+            '<span class="dec-num"><span>٨</span><span class="dec-dot" aria-label="فاصلة عشرية">٫</span><span>٠٥</span></span>' +
+            '<span class="order-sep">،</span>' +
+            '<span class="dec-num"><span>٤</span><span class="dec-dot" aria-label="فاصلة عشرية">٫</span><span>٢</span></span>' +
+          '</div>',
+        solution: '١٫٣٥ ، ٤٫٢ ، ٨٫٠٥ ، ٨٫٩'
+      }
+    ];
+
+    // =========================================================================
+    // حالة اللعبة والتفاعل
+    // =========================================================================
+    var currentTab = 'mcq';
+    var quizIndex = 0;
+    var essayIndex = 0;
+    var totalQuizCount = mcqQuestions.length + tfQuestions.length;
+    var answeredMap = {};
+    var correctCount = 0;
+    var wrongCount = 0;
+    var totalScore = 0;
+    var soundEnabled = true;
+    var audioCtx = null;
+
+    function playSound(isCorrect) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        var now = audioCtx.currentTime;
+        if (isCorrect) {
+          [523.25, 659.25, 783.99].forEach(function (freq, i) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.11, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.22);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.24);
+          });
+        } else {
+          var oscErr = audioCtx.createOscillator();
+          var gainErr = audioCtx.createGain();
+          oscErr.type = 'sine';
+          oscErr.frequency.setValueAtTime(280, now);
+          oscErr.frequency.linearRampToValueAtTime(190, now + 0.22);
+          gainErr.gain.setValueAtTime(0.09, now);
+          gainErr.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          oscErr.connect(gainErr);
+          gainErr.connect(audioCtx.destination);
+          oscErr.start(now);
+          oscErr.stop(now + 0.28);
+        }
+      } catch (e) {}
+    }
+
+    function updateStats() {
+      var answered = correctCount + wrongCount;
+      var percent = totalQuizCount > 0 ? Math.round((answered / totalQuizCount) * 100) : 0;
+
+      document.getElementById('statCorrect').textContent = toArabicDigits(correctCount);
+      document.getElementById('statWrong').textContent = toArabicDigits(wrongCount);
+      document.getElementById('statScore').textContent = toArabicDigits(totalScore);
+      document.getElementById('statProgress').textContent = '٪' + toArabicDigits(percent);
+      document.getElementById('progressBarFill').style.width = percent + '%';
+    }
+
+    function getActiveList() {
+      return currentTab === 'mcq' ? mcqQuestions : tfQuestions;
+    }
+
+    function renderQuiz() {
+      var list = getActiveList();
+      if (quizIndex >= list.length) quizIndex = 0;
+      if (quizIndex < 0) quizIndex = list.length - 1;
+
+      var item = list[quizIndex];
+      var qKey = currentTab + '_' + quizIndex;
+      var prev = answeredMap[qKey];
+
+      document.getElementById('quizCounter').textContent =
+        'سؤال ' + toArabicDigits(quizIndex + 1) + ' من ' + toArabicDigits(list.length);
+      document.getElementById('questionText').innerHTML =
+        formatMath(item.q) + (item.html ? item.html : '') + (item.tableHtml ? item.tableHtml : '');
+
+      var statusBadge = document.getElementById('quizStatusBadge');
+      var feedback = document.getElementById('feedbackBox');
+      var container = document.getElementById('optionsContainer');
+      container.innerHTML = '';
+
+      if (prev) {
+        statusBadge.textContent = prev.isCorrect ? 'إجابة صحيحة ✅' : 'تمت المراجعة 💡';
+      } else {
+        statusBadge.textContent = 'بانتظار إجابتكِ 🎯';
+        feedback.classList.add('hidden');
+        feedback.innerHTML = '';
+      }
+
+      var letters = ['أ', 'ب', 'ج', 'د'];
+      var choices = currentTab === 'mcq'
+        ? item.options.map(function (optText, idx) {
+            return { label: optText, badge: letters[idx], isCorrect: idx === item.answer };
+          })
+        : [
+            { label: 'صح', badge: '✓', isCorrect: item.answer === true },
+            { label: 'خطأ', badge: '✕', isCorrect: item.answer === false }
+          ];
+
+      function showFeedback(isCorrect, chosenIdx) {
+        if (isCorrect) {
+          feedback.innerHTML =
+            '<div class="font-black text-emerald-900 text-base mb-1">' + pickRandom(PRAISE_PHRASES) + '</div>' +
+            '<div class="text-emerald-800"><span class="font-extrabold">توضيح الإجابة:</span> ' + formatMath(item.explain) + '</div>';
+          feedback.className = 'rounded-2xl p-4 mb-4 text-sm sm:text-base leading-relaxed bg-emerald-50 border-2 border-emerald-300 animate-pop';
+        } else {
+          var correctChoice = choices.find(function (c) { return c.isCorrect; });
+          feedback.innerHTML =
+            '<div class="font-black text-rose-900 text-base mb-1">' + pickRandom(ENCOURAGE_PHRASES) + '</div>' +
+            '<div class="text-rose-950 mb-1"><span class="font-extrabold">الإجابة الصحيحة:</span> <span class="font-black text-emerald-800">' + formatMath(correctChoice.label) + '</span></div>' +
+            '<div class="text-rose-800"><span class="font-extrabold">الشرح:</span> ' + formatMath(item.explain) + '</div>';
+          feedback.className = 'rounded-2xl p-4 mb-4 text-sm sm:text-base leading-relaxed bg-rose-50 border-2 border-rose-300 animate-pop';
+        }
+        feedback.classList.remove('hidden');
+
+        container.querySelectorAll('.option-btn').forEach(function (b, i) {
+          b.disabled = true;
+          if (choices[i].isCorrect) {
+            b.className = 'option-btn w-full text-right px-4 py-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-100 text-emerald-950 font-black text-base sm:text-lg flex items-center gap-3';
+          } else if (i === chosenIdx && !isCorrect) {
+            b.className = 'option-btn w-full text-right px-4 py-3.5 rounded-2xl border-2 border-rose-500 bg-rose-100 text-rose-950 font-black text-base sm:text-lg flex items-center gap-3';
+          }
+        });
+      }
+
+      choices.forEach(function (choice, idx) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn w-full text-right px-4 py-3.5 rounded-2xl border-2 border-purple-200 bg-white hover:bg-purple-50 hover:border-purple-400 text-slate-900 font-extrabold text-base sm:text-lg transition flex items-center gap-3 shadow-sm';
+        btn.innerHTML =
+          '<span class="flex-shrink-0 w-9 h-9 rounded-full bg-purple-50 border-2 border-purple-200 text-purple-800 flex items-center justify-center font-black">' +
+          choice.badge +
+          '</span>' +
+          '<span class="flex-1 text-center sm:text-right">' + formatMath(choice.label) + '</span>';
+
+        btn.addEventListener('click', function () {
+          if (answeredMap[qKey]) return;
+
+          var isCorrect = choice.isCorrect;
+          answeredMap[qKey] = { chosenIdx: idx, isCorrect: isCorrect };
+
+          if (isCorrect) {
+            correctCount += 1;
+            totalScore += 1;
+            statusBadge.textContent = 'إجابة صحيحة ✅';
+            playSound(true);
+          } else {
+            wrongCount += 1;
+            statusBadge.textContent = 'تمت المراجعة 💡';
+            playSound(false);
+          }
+
+          showFeedback(isCorrect, idx);
+          updateStats();
+        });
+
+        container.appendChild(btn);
+      });
+
+      if (prev) {
+        showFeedback(prev.isCorrect, prev.chosenIdx);
+      }
+
+      // تحديث نص زر التالي في آخر سؤال ليوضح عرض النتيجة
+      var nextBtn = document.getElementById('nextQuizBtn');
+      if (quizIndex === list.length - 1) {
+        nextBtn.textContent = 'عرض الدرجة النهائية 🏆';
+      } else {
+        nextBtn.textContent = 'السؤال التالي';
+      }
+    }
+
+    function showResultScreen(mode) {
+      var resCorrect = 0;
+      var resWrong = 0;
+      var maxScore = 0;
+      var titleText = '';
+
+      if (mode === 'total') {
+        resCorrect = correctCount;
+        resWrong = wrongCount;
+        maxScore = totalQuizCount;
+        titleText = 'الدرجة الكلية للعبة';
+      } else {
+        var list = mode === 'mcq' ? mcqQuestions : tfQuestions;
+        maxScore = list.length;
+        titleText = mode === 'mcq' ? 'نتيجة تحدي الاختيارات' : 'نتيجة تحدي صح أم خطأ';
+        for (var i = 0; i < list.length; i++) {
+          var ans = answeredMap[mode + '_' + i];
+          if (ans) {
+            if (ans.isCorrect) resCorrect += 1;
+            else resWrong += 1;
+          }
+        }
+      }
+
+      var percent = maxScore > 0 ? Math.round(((resCorrect + resWrong) / maxScore) * 100) : 0;
+      var scorePercent = maxScore > 0 ? Math.round((resCorrect / maxScore) * 100) : 0;
+
+      document.getElementById('resultTitle').textContent = titleText;
+      document.getElementById('resultScoreValue').textContent = toArabicDigits(resCorrect);
+      document.getElementById('resultMaxValue').textContent = toArabicDigits(maxScore);
+      document.getElementById('resultCorrect').textContent = toArabicDigits(resCorrect);
+      document.getElementById('resultWrong').textContent = toArabicDigits(resWrong);
+      document.getElementById('resultPercent').textContent = '٪' + toArabicDigits(percent);
+
+      var emoji = '🏆';
+      var msg = 'أداء رائع ومميز يا بطلة! استمري بهذا التألق ✨';
+      if (scorePercent >= 90) {
+        emoji = '👑';
+        msg = 'ممتازة جداً! أنتِ بطلة الرياضيات الحقيقية 🌟';
+      } else if (scorePercent >= 75) {
+        emoji = '🎉';
+        msg = 'أحسنتِ! نتيجة رائعة ومجهود مميز 👏';
+      } else if (scorePercent >= 50) {
+        emoji = '🌟';
+        msg = 'محاولة جيدة! راجعي الأسئلة وستحققين العلامة الكاملة 💪';
+      } else {
+        emoji = '🌱';
+        msg = 'بداية موفقة! أعيدي المحاولة وستتحسن درجتكِ بإذن الله 💡';
+      }
+
+      document.getElementById('resultEmoji').textContent = emoji;
+      document.getElementById('resultMessage').textContent = msg;
+
+      var totalBtn = document.getElementById('showTotalResultBtn');
+      if (mode === 'total') {
+        totalBtn.classList.add('hidden');
+      } else {
+        totalBtn.classList.remove('hidden');
+      }
+
+      document.getElementById('quizSection').classList.add('hidden');
+      document.getElementById('essaySection').classList.add('hidden');
+      document.getElementById('resultSection').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // السبورة التفاعلية (Canvas)
+    // =========================================================================
+    var canvas = document.getElementById('boardCanvas');
+    var ctx = canvas.getContext('2d');
+    var isDrawing = false;
+    var isEraser = false;
+    var penColor = '#7e22ce';
+    var boardHistory = [];
+    var gridVisible = true;
+
+    function resizeCanvas() {
+      var rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      var previous = boardHistory.length > 0 ? boardHistory[boardHistory.length - 1] : null;
+      canvas.width = Math.round(rect.width);
+      canvas.height = Math.round(rect.height);
+      if (previous) {
+        var img = new Image();
+        img.onload = function () {
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        };
+        img.src = previous;
+      }
+    }
+
+    function saveSnapshot() {
+      try {
+        boardHistory.push(canvas.toDataURL());
+        if (boardHistory.length > 30) boardHistory.shift();
+      } catch (e) {}
+    }
+
+    function clearCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      boardHistory = [];
+      saveSnapshot();
+    }
+
+    function getCanvasPoint(e) {
+      var rect = canvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    canvas.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      isDrawing = true;
+      var p = getCanvasPoint(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (isEraser) {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineWidth = 22;
+      } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = penColor;
+        ctx.lineWidth = 4.5;
+      }
+    });
+
+    canvas.addEventListener('pointermove', function (e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+      var p = getCanvasPoint(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    });
+
+    function stopDrawing() {
+      if (!isDrawing) return;
+      isDrawing = false;
+      ctx.globalCompositeOperation = 'source-over';
+      saveSnapshot();
+    }
+
+    canvas.addEventListener('pointerup', stopDrawing);
+    canvas.addEventListener('pointerleave', stopDrawing);
+    canvas.addEventListener('pointercancel', stopDrawing);
+
+    function renderEssay() {
+      if (essayIndex >= essayQuestions.length) essayIndex = 0;
+      if (essayIndex < 0) essayIndex = essayQuestions.length - 1;
+
+      var item = essayQuestions[essayIndex];
+      document.getElementById('essayCounter').textContent =
+        'مسألة ' + toArabicDigits(essayIndex + 1) + ' من ' + toArabicDigits(essayQuestions.length);
+      document.getElementById('essayQuestionText').innerHTML =
+        formatMath(item.q) + (item.html ? item.html : '');
+
+      var solBox = document.getElementById('essaySolutionBox');
+      solBox.classList.add('hidden');
+      solBox.innerHTML = '<span class="font-black text-emerald-900">الحل: </span>' + formatMath(item.solution);
+      document.getElementById('toggleSolutionBtn').textContent = 'أظهري الإجابة 👀';
+      document.getElementById('essayStatusBadge').textContent = 'بانتظار حلكِ ✏️';
+    }
+
+    // =========================================================================
+    // التنقل وربط الأزرار
+    // =========================================================================
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'tab-btn tab-active rounded-2xl border-2 py-3 px-2 font-extrabold text-xs sm:text-sm transition flex flex-col sm:flex-row items-center justify-center gap-1';
+        } else {
+          btn.className = 'tab-btn tab-inactive rounded-2xl border-2 py-3 px-2 font-extrabold text-xs sm:text-sm transition flex flex-col sm:flex-row items-center justify-center gap-1';
+        }
+      });
+
+      if (tabName === 'essay') {
+        document.getElementById('quizSection').classList.add('hidden');
+        document.getElementById('resultSection').classList.add('hidden');
+        document.getElementById('essaySection').classList.remove('hidden');
+        renderEssay();
+        setTimeout(resizeCanvas, 50);
+      } else {
+        document.getElementById('essaySection').classList.add('hidden');
+        document.getElementById('resultSection').classList.add('hidden');
+        document.getElementById('quizSection').classList.remove('hidden');
+        quizIndex = 0;
+        renderQuiz();
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    document.getElementById('nextQuizBtn').addEventListener('click', function () {
+      var list = getActiveList();
+      if (quizIndex >= list.length - 1) {
+        showResultScreen(currentTab);
+      } else {
+        quizIndex += 1;
+        renderQuiz();
+      }
+    });
+
+    document.getElementById('prevQuizBtn').addEventListener('click', function () {
+      quizIndex -= 1;
+      renderQuiz();
+    });
+
+    document.getElementById('showTotalResultBtn').addEventListener('click', function () {
+      showResultScreen('total');
+    });
+
+    document.getElementById('retryQuizBtn').addEventListener('click', function () {
+      correctCount = 0;
+      wrongCount = 0;
+      totalScore = 0;
+      answeredMap = {};
+      quizIndex = 0;
+      essayIndex = 0;
+      updateStats();
+      switchTab(currentTab === 'essay' ? 'mcq' : currentTab);
+    });
+
+    document.getElementById('nextEssayBtn').addEventListener('click', function () {
+      essayIndex += 1;
+      renderEssay();
+    });
+
+    document.getElementById('prevEssayBtn').addEventListener('click', function () {
+      essayIndex -= 1;
+      renderEssay();
+    });
+
+    document.getElementById('toggleSolutionBtn').addEventListener('click', function (e) {
+      var solBox = document.getElementById('essaySolutionBox');
+      var isHidden = solBox.classList.contains('hidden');
+      solBox.classList.toggle('hidden');
+      e.target.textContent = isHidden ? 'إخفاء الإجابة' : 'أظهري الإجابة 👀';
+      document.getElementById('essayStatusBadge').textContent = isHidden ? 'تم عرض الحل ✅' : 'بانتظار حلكِ ✏️';
+    });
+
+    document.querySelectorAll('.color-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        isEraser = false;
+        penColor = btn.dataset.color;
+        document.getElementById('eraserBtn').classList.remove('ring-2', 'ring-amber-400', 'bg-amber-200');
+        document.querySelectorAll('.color-btn').forEach(function (b) {
+          b.classList.remove('ring-4', 'ring-purple-300', 'scale-105');
+        });
+        btn.classList.add('ring-4', 'ring-purple-300', 'scale-105');
+      });
+    });
+
+    document.getElementById('eraserBtn').addEventListener('click', function (e) {
+      isEraser = !isEraser;
+      e.currentTarget.classList.toggle('ring-2', isEraser);
+      e.currentTarget.classList.toggle('ring-amber-400', isEraser);
+      e.currentTarget.classList.toggle('bg-amber-200', isEraser);
+    });
+
+    document.getElementById('toggleGridBtn').addEventListener('click', function () {
+      gridVisible = !gridVisible;
+      canvas.classList.toggle('board-grid', gridVisible);
+      document.getElementById('toggleGridText').textContent = gridVisible ? 'إخفاء الشبكة' : 'إظهار الشبكة';
+    });
+
+    document.getElementById('undoBtn').addEventListener('click', function () {
+      if (boardHistory.length <= 1) {
+        clearCanvas();
+        return;
+      }
+      boardHistory.pop();
+      var img = new Image();
+      img.onload = function () {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      };
+      img.src = boardHistory[boardHistory.length - 1];
+    });
+
+    document.getElementById('clearBoardBtn').addEventListener('click', clearCanvas);
+
+    document.getElementById('resetAllBtn').addEventListener('click', function () {
+      correctCount = 0;
+      wrongCount = 0;
+      totalScore = 0;
+      answeredMap = {};
+      quizIndex = 0;
+      essayIndex = 0;
+      updateStats();
+      if (currentTab === 'essay') {
+        renderEssay();
+      } else {
+        renderQuiz();
+      }
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', function () {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+    });
+
+    window.addEventListener('resize', function () {
+      if (currentTab === 'essay') resizeCanvas();
+    });
+
+    window.addEventListener('DOMContentLoaded', function () {
+      updateStats();
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>
